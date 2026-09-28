@@ -29,7 +29,7 @@ a{color:#5E3AA3}
 <div class="box"><div class="card" id="ld"><div class="spin"></div><p id="msg">กำลังเปิดระบบรับสมัคร…</p><p class="sub" id="sub">ครั้งแรกอาจใช้เวลา 5–20 วินาที</p></div></div>
 <noscript><div class="box"><div class="card"><p>กรุณาเปิดการใช้งาน JavaScript ของเบราว์เซอร์ หรือโทรสอบถามโรงเรียน 098-7297138</p></div></div></noscript>
 <script>
-/* หน้าเปิดระบบรับสมัคร (p5.2) — ดึงหน้าสมัครจากระบบ Google Apps Script มาแสดงเต็มหน้าจอ ไม่ใช้กรอบ iframe
+/* หน้าเปิดระบบรับสมัคร (p5.3) — ดึงหน้าสมัครจากระบบ Google Apps Script มาแสดงเต็มหน้าจอ ไม่ใช้กรอบ iframe
    จึงเปิดได้ในแอป Facebook / Messenger / LINE / Instagram บน iPhone และ Android
    ถ้าเปลี่ยนลิงก์ระบบ ให้แก้บรรทัด var API ด้านล่างเพียงบรรทัดเดียว (ลิงก์ต้องลงท้ายด้วย /exec) */
 (function () {
@@ -55,7 +55,7 @@ a{color:#5E3AA3}
   }
   function show(res, mode) {
     if (done) return;
-    if (!res || !res.__api) return fail('ระบบตอบกลับไม่ถูกต้อง (ตรวจว่าลิงก์ระบบในไฟล์นี้ถูกต้อง และติดตั้งระบบเวอร์ชัน p5.2 ขึ้นไปแล้ว)');
+    if (!res || !res.__api) return fail('ระบบตอบกลับไม่ถูกต้อง (ตรวจว่าลิงก์ระบบในไฟล์นี้ถูกต้อง และติดตั้งระบบเวอร์ชัน p5.2 ขึ้นไปแล้ว)' + (lastHead ? ' — ระบบตอบว่า: ' + lastHead : ''));
     if (!res.ok || !res.value || !res.value.html) return fail(res.error || 'ไม่ได้รับหน้าเว็บจากระบบ');
     done = true; clearTimeout(slow);
     var inj = '<scr' + 'ipt>window.__SBL_API=' + JSON.stringify(API) + ';window.__SBL_LOADER=1;window.__SBL_MODE=' + JSON.stringify(mode) + ';window.__SBL_PUBLIC=' + JSON.stringify(here) + ';</scr' + 'ipt>';
@@ -72,19 +72,28 @@ a{color:#5E3AA3}
     var t = setTimeout(function () { cleanup(); fail('หมดเวลาเชื่อมต่อ (ช่องทางสำรอง)'); }, 30000);
     function cleanup() { clearTimeout(t); try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); }
     window[cb] = function (res) { cleanup(); show(res, 'jsonp'); };
-    s.onerror = function () { cleanup(); fail('โหลดข้อมูลจากระบบไม่สำเร็จ'); };
+    s.onerror = function () { cleanup(); fail('โหลดข้อมูลจากระบบไม่สำเร็จ' + (lastHead ? ' — ระบบตอบว่า: ' + lastHead : '')); };
     s.src = url + '&cb=' + cb;
     document.getElementsByTagName('head')[0].appendChild(s);
   }
   if (!window.fetch) { jsonp(); return; }
-  var late = false;
-  var ft = setTimeout(function () { late = true; fail('หมดเวลาเชื่อมต่อ (เกิน 45 วินาที)'); }, 45000);
-  fetch(url, { credentials: 'omit' }).then(function (r) { return r.text(); }).then(function (txt) {
-    clearTimeout(ft); if (late) return;
-    var res = null; try { res = JSON.parse(txt); } catch (e) {}
-    if (!res) return fail('ระบบตอบกลับไม่ถูกต้อง — ตรวจว่าลิงก์ระบบในไฟล์ index.html ถูกต้อง และติดตั้งระบบเวอร์ชัน p5.2 ขึ้นไปแล้ว');
-    show(res, 'cors');
-  }, function () { clearTimeout(ft); if (late) return; jsonp(); });
+  var late = false, attempt = 0, lastHead = '';
+  var ft = setTimeout(function () { late = true; fail('หมดเวลาเชื่อมต่อ (เกิน 60 วินาที)'); }, 60000);
+  /* ครั้งแรกที่ระบบ Google ตื่น บางครั้งตอบกลับเป็นหน้าอื่นที่ไม่ใช่ข้อมูล — ลองซ้ำให้เองก่อน แล้วค่อยใช้ช่องทางสำรอง */
+  function viaFetch() {
+    attempt++;
+    fetch(url, { credentials: 'omit' }).then(function (r) { return r.text(); }).then(function (txt) {
+      if (late || done) return;
+      var res = null; try { res = JSON.parse(txt); } catch (e) {}
+      if (!res || !res.__api) {
+        lastHead = String(txt || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 60);
+        if (attempt < 3) { say('กำลังเชื่อมต่อระบบอีกครั้ง (' + attempt + ')…', 'ระบบกำลังเริ่มทำงาน'); return setTimeout(viaFetch, 2000 * attempt); }
+        return jsonp();
+      }
+      clearTimeout(ft); show(res, 'cors');
+    }, function () { if (late || done) return; if (attempt < 2) return setTimeout(viaFetch, 1500); jsonp(); });
+  }
+  viaFetch();
 })();
 </script>
 </body>
