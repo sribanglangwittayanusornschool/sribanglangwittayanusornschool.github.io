@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สมัครแข่งขัน SBL Open House 2027 · โรงเรียนศรีบางลางวิทยานุสรณ์</title>
+<meta name="description" content="สมัครแข่งขันทักษะวิชาการ งาน SBL Open House 2027 โรงเรียนศรีบางลางวิทยานุสรณ์ วันพุธที่ 6 มกราคม 2570 สมัครออนไลน์จากมือถือได้ทุกเครื่อง">
+<meta property="og:type" content="website">
+<meta property="og:title" content="สมัครแข่งขัน SBL Open House 2027 · โรงเรียนศรีบางลางวิทยานุสรณ์">
+<meta property="og:description" content="สมัครออนไลน์ ตรวจสถานะ และดูผลการแข่งขันจากมือถือได้ทุกเครื่อง รวมถึงกดจากในแอป Facebook และ LINE สมัครฟรี ปิดรับ 15 ธ.ค. 2569">
+<meta name="theme-color" content="#4a1f6e">
+<style>
+html,body{margin:0;background:#f4eff9;color:#231a2e;font-family:"Prompt","IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+.top{background:linear-gradient(135deg,#2f1147,#4a1f6e);color:#fff;padding:16px;border-bottom:3px solid #e0b83a}
+.top b{display:block;font-size:18px;font-weight:600}.top small{opacity:.88;font-size:13px}
+.box{max-width:560px;margin:22px auto;padding:0 16px}
+.card{background:#fff;border-radius:14px;padding:22px 18px;box-shadow:0 1px 3px rgba(40,20,80,.12)}
+.spin{width:34px;height:34px;border:4px solid #e6def3;border-top-color:#4a1f6e;border-radius:50%;margin:4px auto 14px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+p{margin:6px 0;line-height:1.6;font-size:15.5px;text-align:center}
+.sub{color:#6a6180;font-size:13.5px}.err{color:#a33434;word-break:break-word}
+.btn{display:block;width:100%;box-sizing:border-box;margin-top:12px;padding:13px;border:0;border-radius:10px;background:#4a1f6e;color:#fff;font:inherit;font-size:16px;text-align:center;text-decoration:none;cursor:pointer}
+.btn.sec{background:#eee8f8;color:#2f1147}
+a{color:#4a1f6e}
+</style>
+</head>
+<body>
+<div class="top"><b>SBL Open House 2027 · สมัครแข่งขัน</b><small>โรงเรียนศรีบางลางวิทยานุสรณ์ · วันพุธที่ 6 มกราคม 2570</small></div>
+<div class="box"><div class="card" id="ld"><div class="spin"></div><p id="msg">กำลังเปิดระบบแข่งขัน…</p><p class="sub" id="sub">ครั้งแรกอาจใช้เวลา 5–20 วินาที</p></div></div>
+<noscript><div class="box"><div class="card"><p>กรุณาเปิดการใช้งาน JavaScript ของเบราว์เซอร์ หรือสอบถามโรงเรียน โทร 06 4493 2540</p></div></noscript>
+<script>
+/* หน้าทางเข้าระบบแข่งขัน Open House 2027 (oh2.70) — ดึงหน้าเว็บจากระบบ Google Apps Script มาแสดงเต็มหน้าจอ ไม่ใช้กรอบ iframe
+   จึงเปิดได้ในแอป Facebook / Messenger / LINE / Instagram บน iPhone และ Android และไม่ติดหน้า "ไม่สามารถเปิดไฟล์" ของบัญชี Google
+   ใช้ได้กับ ?p=reg (ค่าเริ่มต้น) ?p=status ?p=results ?p=judge ?p=jreg และพารามิเตอร์อื่นส่งต่อให้ระบบ
+   ถ้าเปลี่ยนลิงก์ระบบ ให้แก้บรรทัด var API ด้านล่างเพียงบรรทัดเดียว (ลิงก์ต้องลงท้ายด้วย /exec) · แบบเดียวกับหน้ารับสมัครนักเรียน p5.3 */
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbxHcnmyjdbPHr2GVhDs35WvW4HI2fwIkj8VIoaMjZcIJCLxw-g3NZA_mYmIOmbjYrZgvQ/exec';
+  var PHONE = '06 4493 2540';
+  var PAGES = { reg: 1, status: 1, results: 1, judge: 1, jreg: 1, board: 1 };
+  var q = (location.search || '').replace(/^\?/, '');
+  var here = location.href.split('#')[0].split('?')[0];
+  var target = 'reg', rest = [];
+  q.split('&').forEach(function (kv) { if (!kv) return; if (kv.slice(0, 2) === 'p=') { var v = decodeURIComponent(kv.slice(2)); if (PAGES[v]) target = v; } else rest.push(kv); });
+  var done = false;
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function say(a, b) { if (el('msg')) el('msg').textContent = a; if (el('sub')) el('sub').textContent = b || ''; }
+  var direct = API + '?p=' + target + (rest.length ? '&' + rest.join('&') : '');
+  var slow = setTimeout(function () { say('ระบบกำลังเริ่มทำงาน กรุณารอสักครู่…', 'ถ้าใช้อินเทอร์เน็ตมือถือ อาจใช้เวลานานขึ้นเล็กน้อย'); }, 7000);
+  function fail(why) {
+    if (done) return; done = true; clearTimeout(slow);
+    var box = el('ld'); if (!box) return;
+    box.innerHTML = '<p><b>เปิดระบบไม่สำเร็จ</b></p>' +
+      '<p class="sub">อาจเกิดจากสัญญาณอินเทอร์เน็ตไม่เสถียร กรุณากดลองใหม่อีกครั้ง</p>' +
+      '<button type="button" class="btn" id="again">ลองใหม่อีกครั้ง</button>' +
+      '<a class="btn sec" href="' + esc(direct) + '">เปิดผ่านระบบ Google โดยตรง (ใช้ใน Safari หรือ Chrome)</a>' +
+      '<p class="sub">สอบถามโรงเรียน โทร <a href="tel:' + esc(PHONE.replace(/[^\d+]/g, '')) + '">' + esc(PHONE) + '</a></p>' +
+      '<p class="sub err">รายละเอียด: ' + esc(why) + '</p>';
+    el('again').onclick = function () { location.reload(); };
+  }
+  function show(res, mode) {
+    if (done) return;
+    if (!res || !res.__api) return fail('ระบบตอบกลับไม่ถูกต้อง (ตรวจว่าลิงก์ระบบในไฟล์นี้ถูกต้อง และระบบเป็นเวอร์ชัน oh2.70 ขึ้นไป)' + (lastHead ? ' — ระบบตอบว่า: ' + lastHead : ''));
+    if (!res.ok || !res.value || !res.value.html) return fail(res.error || 'ไม่ได้รับหน้าเว็บจากระบบ');
+    done = true; clearTimeout(slow);
+    var inj = '<scr' + 'ipt>window.__OH_API=' + JSON.stringify(API) + ';window.__OH_LOADER=1;window.__OH_MODE=' + JSON.stringify(mode) + ';window.__OH_PUBLIC=' + JSON.stringify(here) + ';</scr' + 'ipt>';
+    var html = String(res.value.html);
+    html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + inj; }) : inj + html;
+    window.__OH_API = API; window.__OH_LOADER = 1; window.__OH_MODE = mode; window.__OH_PUBLIC = here;
+    document.open(); document.write(html); document.close();
+  }
+  var url = API + '?p=shell&target=' + encodeURIComponent(target) + '&q=' + encodeURIComponent(rest.join('&'));
+  function jsonp() {
+    say('กำลังเปิดระบบ (ช่องทางสำรอง)…', 'กรุณารอสักครู่');
+    var cb = '__ohShell' + new Date().getTime();
+    var s = document.createElement('script');
+    var t = setTimeout(function () { cleanup(); fail('หมดเวลาเชื่อมต่อ (ช่องทางสำรอง)'); }, 30000);
+    function cleanup() { clearTimeout(t); try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); }
+    window[cb] = function (res) { cleanup(); show(res, 'jsonp'); };
+    s.onerror = function () { cleanup(); fail('โหลดข้อมูลจากระบบไม่สำเร็จ' + (lastHead ? ' — ระบบตอบว่า: ' + lastHead : '')); };
+    s.src = url + '&cb=' + cb;
+    document.getElementsByTagName('head')[0].appendChild(s);
+  }
+  if (!window.fetch) { jsonp(); return; }
+  var late = false, attempt = 0, lastHead = '';
+  var ft = setTimeout(function () { late = true; fail('หมดเวลาเชื่อมต่อ (เกิน 60 วินาที)'); }, 60000);
+  /* ครั้งแรกที่ระบบ Google ตื่น บางครั้งตอบกลับเป็นหน้าอื่นที่ไม่ใช่ข้อมูล — ลองซ้ำให้เองก่อน แล้วค่อยใช้ช่องทางสำรอง */
+  function viaFetch() {
+    attempt++;
+    fetch(url, { credentials: 'omit' }).then(function (r) { return r.text(); }).then(function (txt) {
+      if (late || done) return;
+      var res = null; try { res = JSON.parse(txt); } catch (e) {}
+      if (!res || !res.__api) {
+        lastHead = String(txt || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 60);
+        if (attempt < 3) { say('กำลังเชื่อมต่อระบบอีกครั้ง (' + attempt + ')…', 'ระบบกำลังเริ่มทำงาน'); return setTimeout(viaFetch, 2000 * attempt); }
+        return jsonp();
+      }
+      clearTimeout(ft); show(res, 'cors');
+    }, function () { if (late || done) return; if (attempt < 2) return setTimeout(viaFetch, 1500); jsonp(); });
+  }
+  viaFetch();
+})();
+</script>
+</body>
+</html>
