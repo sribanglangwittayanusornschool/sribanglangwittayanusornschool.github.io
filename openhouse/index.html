@@ -32,12 +32,12 @@ a{color:#4a1f6e}
 /* หน้าทางเข้าระบบแข่งขัน Open House 2027 (oh2.76) — ดึงหน้าเว็บจากระบบ Google Apps Script มาแสดงเต็มหน้าจอ ไม่ใช้กรอบ iframe
    oh2.76: จำหน้าล่าสุดไว้ในเครื่อง 15 นาที เปิดซ้ำขึ้นทันทีไม่ต้องรอเครือข่าย แล้วตรวจเวอร์ชันเบื้องหลัง ถ้าระบบมีรุ่นใหม่จะขึ้นแถบให้แตะโหลดใหม่
    จึงเปิดได้ในแอป Facebook / Messenger / LINE / Instagram บน iPhone และ Android และไม่ติดหน้า "ไม่สามารถเปิดไฟล์" ของบัญชี Google
-   ใช้ได้กับ ?p=reg (ค่าเริ่มต้น) ?p=status ?p=results ?p=judge ?p=jreg และพารามิเตอร์อื่นส่งต่อให้ระบบ
+   ใช้ได้กับ ?p=reg (ค่าเริ่มต้น) ?p=status ?p=results ?p=judge ?p=jreg ?p=board และ ?p=admin (หลังบ้าน ไม่จำหน้าไว้ในเครื่อง) พารามิเตอร์อื่นส่งต่อให้ระบบ
    ถ้าเปลี่ยนลิงก์ระบบ ให้แก้บรรทัด var API ด้านล่างเพียงบรรทัดเดียว (ลิงก์ต้องลงท้ายด้วย /exec) · แบบเดียวกับหน้ารับสมัครนักเรียน p5.3 */
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbxHcnmyjdbPHr2GVhDs35WvW4HI2fwIkj8VIoaMjZcIJCLxw-g3NZA_mYmIOmbjYrZgvQ/exec';
   var PHONE = '06 4493 2540';
-  var PAGES = { reg: 1, status: 1, results: 1, judge: 1, jreg: 1, board: 1 };
+  var PAGES = { reg: 1, status: 1, results: 1, judge: 1, jreg: 1, board: 1, admin: 1 };
   var q = (location.search || '').replace(/^\?/, '');
   var here = location.href.split('#')[0].split('?')[0];
   var target = 'reg', rest = [];
@@ -65,7 +65,7 @@ a{color:#4a1f6e}
     if (!res.ok || !res.value || !res.value.html) return fail(res.error || 'ไม่ได้รับหน้าเว็บจากระบบ');
     done = true; clearTimeout(slow);
     var raw = String(res.value.html);
-    if (mode !== 'cache' && !rest.length) { try { localStorage.setItem(CK, JSON.stringify({ v: String(res.value.version || ''), at: Date.now(), html: raw })); } catch (eS) {} }
+    if (mode !== 'cache' && !rest.length && target !== 'admin') { try { localStorage.setItem(CK, JSON.stringify({ v: String(res.value.version || ''), at: Date.now(), html: raw })); } catch (eS) {} }
     var inj = '<scr' + 'ipt>window.__OH_API=' + JSON.stringify(API) + ';window.__OH_LOADER=1;window.__OH_MODE=' + JSON.stringify(mode) + ';window.__OH_PUBLIC=' + JSON.stringify(here) + ';</scr' + 'ipt>';
     if (mode === 'cache') {
       var rv = '(function(){if(!window.fetch)return;try{fetch(' + JSON.stringify(url) + ',{credentials:"omit"}).then(function(r){return r.json()}).then(function(j){' +
@@ -88,7 +88,7 @@ a{color:#4a1f6e}
   var url = API + '?p=shell&target=' + encodeURIComponent(target) + '&q=' + encodeURIComponent(rest.join('&'));
   /* เปิดซ้ำ: ใช้หน้าที่จำไว้ในเครื่อง (อายุไม่เกิน 15 นาที) ขึ้นทันที แล้วสคริปต์ที่ฝังไว้จะตรวจเวอร์ชันเบื้องหลังให้เอง */
   var CK = 'oh_shell_' + target, cached = null;
-  if (!rest.length && window.fetch) { try { cached = JSON.parse(localStorage.getItem(CK) || '0') || null; } catch (eC) { cached = null; } }
+  if (!rest.length && target !== 'admin' && window.fetch) { try { cached = JSON.parse(localStorage.getItem(CK) || '0') || null; } catch (eC) { cached = null; } }
   if (cached && cached.html && Date.now() - (cached.at || 0) < 900000) { show({ __api: 1, ok: true, value: { html: cached.html, version: cached.v || '' } }, 'cache'); return; }
   function jsonp() {
     say('กำลังเปิดระบบ (ช่องทางสำรอง)…', 'กรุณารอสักครู่');
