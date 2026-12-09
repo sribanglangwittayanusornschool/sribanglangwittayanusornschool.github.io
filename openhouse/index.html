@@ -29,7 +29,8 @@ a{color:#4a1f6e}
 <div class="box"><div class="card" id="ld"><div class="spin"></div><p id="msg">กำลังเปิดระบบแข่งขัน…</p><p class="sub" id="sub">ครั้งแรกอาจใช้เวลา 5–20 วินาที</p></div></div>
 <noscript><div class="box"><div class="card"><p>กรุณาเปิดการใช้งาน JavaScript ของเบราว์เซอร์ หรือสอบถามโรงเรียน โทร 06 4493 2540</p></div></noscript>
 <script>
-/* หน้าทางเข้าระบบแข่งขัน Open House 2027 (oh2.70) — ดึงหน้าเว็บจากระบบ Google Apps Script มาแสดงเต็มหน้าจอ ไม่ใช้กรอบ iframe
+/* หน้าทางเข้าระบบแข่งขัน Open House 2027 (oh2.76) — ดึงหน้าเว็บจากระบบ Google Apps Script มาแสดงเต็มหน้าจอ ไม่ใช้กรอบ iframe
+   oh2.76: จำหน้าล่าสุดไว้ในเครื่อง 15 นาที เปิดซ้ำขึ้นทันทีไม่ต้องรอเครือข่าย แล้วตรวจเวอร์ชันเบื้องหลัง ถ้าระบบมีรุ่นใหม่จะขึ้นแถบให้แตะโหลดใหม่
    จึงเปิดได้ในแอป Facebook / Messenger / LINE / Instagram บน iPhone และ Android และไม่ติดหน้า "ไม่สามารถเปิดไฟล์" ของบัญชี Google
    ใช้ได้กับ ?p=reg (ค่าเริ่มต้น) ?p=status ?p=results ?p=judge ?p=jreg และพารามิเตอร์อื่นส่งต่อให้ระบบ
    ถ้าเปลี่ยนลิงก์ระบบ ให้แก้บรรทัด var API ด้านล่างเพียงบรรทัดเดียว (ลิงก์ต้องลงท้ายด้วย /exec) · แบบเดียวกับหน้ารับสมัครนักเรียน p5.3 */
@@ -63,13 +64,32 @@ a{color:#4a1f6e}
     if (!res || !res.__api) return fail('ระบบตอบกลับไม่ถูกต้อง (ตรวจว่าลิงก์ระบบในไฟล์นี้ถูกต้อง และระบบเป็นเวอร์ชัน oh2.70 ขึ้นไป)' + (lastHead ? ' — ระบบตอบว่า: ' + lastHead : ''));
     if (!res.ok || !res.value || !res.value.html) return fail(res.error || 'ไม่ได้รับหน้าเว็บจากระบบ');
     done = true; clearTimeout(slow);
+    var raw = String(res.value.html);
+    if (mode !== 'cache' && !rest.length) { try { localStorage.setItem(CK, JSON.stringify({ v: String(res.value.version || ''), at: Date.now(), html: raw })); } catch (eS) {} }
     var inj = '<scr' + 'ipt>window.__OH_API=' + JSON.stringify(API) + ';window.__OH_LOADER=1;window.__OH_MODE=' + JSON.stringify(mode) + ';window.__OH_PUBLIC=' + JSON.stringify(here) + ';</scr' + 'ipt>';
-    var html = String(res.value.html);
+    if (mode === 'cache') {
+      var rv = '(function(){if(!window.fetch)return;try{fetch(' + JSON.stringify(url) + ',{credentials:"omit"}).then(function(r){return r.json()}).then(function(j){' +
+        'if(!j||!j.__api||!j.ok||!j.value||!j.value.html)return;' +
+        'try{localStorage.setItem(' + JSON.stringify(CK) + ',JSON.stringify({v:String(j.value.version||""),at:Date.now(),html:String(j.value.html)}))}catch(e1){}' +
+        'if(String(j.value.version||"")===' + JSON.stringify(String((cached && cached.v) || '')) + ')return;' +
+        'var d=document.createElement("div");d.setAttribute("style","position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;background:#2f1147;color:#ffffff;padding:12px 14px;border-radius:12px;font-family:Prompt,Tahoma,sans-serif;font-size:14px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,0.3)");' +
+        'var s1=document.createElement("span");s1.style.cssText="flex:1";s1.textContent="มีเวอร์ชันใหม่ของระบบ";' +
+        'var b=document.createElement("button");b.style.cssText="border:0;border-radius:8px;padding:8px 14px;background:#e0b83a;color:#2f1147;font:inherit;font-weight:600;cursor:pointer";b.textContent="โหลดใหม่";b.onclick=function(){location.reload()};' +
+        'd.appendChild(s1);d.appendChild(b);' +
+        'var f=function(){if(document.body){document.body.appendChild(d)}else{setTimeout(f,300)}};setTimeout(f,800);' +
+        '}).catch(function(e2){})}catch(e0){}})();';
+      inj += '<scr' + 'ipt>' + rv + '</scr' + 'ipt>';
+    }
+    var html = raw;
     html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + inj; }) : inj + html;
     window.__OH_API = API; window.__OH_LOADER = 1; window.__OH_MODE = mode; window.__OH_PUBLIC = here;
     document.open(); document.write(html); document.close();
   }
   var url = API + '?p=shell&target=' + encodeURIComponent(target) + '&q=' + encodeURIComponent(rest.join('&'));
+  /* เปิดซ้ำ: ใช้หน้าที่จำไว้ในเครื่อง (อายุไม่เกิน 15 นาที) ขึ้นทันที แล้วสคริปต์ที่ฝังไว้จะตรวจเวอร์ชันเบื้องหลังให้เอง */
+  var CK = 'oh_shell_' + target, cached = null;
+  if (!rest.length && window.fetch) { try { cached = JSON.parse(localStorage.getItem(CK) || '0') || null; } catch (eC) { cached = null; } }
+  if (cached && cached.html && Date.now() - (cached.at || 0) < 900000) { show({ __api: 1, ok: true, value: { html: cached.html, version: cached.v || '' } }, 'cache'); return; }
   function jsonp() {
     say('กำลังเปิดระบบ (ช่องทางสำรอง)…', 'กรุณารอสักครู่');
     var cb = '__ohShell' + new Date().getTime();
