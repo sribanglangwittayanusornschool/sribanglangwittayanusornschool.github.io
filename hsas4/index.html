@@ -32,12 +32,12 @@ a{color:#0b7a33}
 /* หน้าทางเข้าระบบแข่งขัน Hari Sekolah Agama Swasta ครั้งที่ 4 (ef-entry 1.0 ต่อยอดจากหน้าทางเข้า oh2.76) — ดึงหน้าเว็บจากระบบ Google Apps Script มาแสดงเต็มหน้าจอ ไม่ใช้กรอบ iframe
    oh2.76: จำหน้าล่าสุดไว้ในเครื่อง 15 นาที เปิดซ้ำขึ้นทันทีไม่ต้องรอเครือข่าย แล้วตรวจเวอร์ชันเบื้องหลัง ถ้าระบบมีรุ่นใหม่จะขึ้นแถบให้แตะโหลดใหม่
    จึงเปิดได้ในแอป Facebook / Messenger / LINE / Instagram บน iPhone และ Android และไม่ติดหน้า "ไม่สามารถเปิดไฟล์" ของบัญชี Google
-   ใช้ได้กับ ?p=home (ค่าเริ่มต้น) ?p=school ?p=reg ?p=status ?p=results ?p=judge ?p=jreg ?p=board และ ?p=admin (หลังบ้าน ไม่จำหน้าไว้ในเครื่อง) พารามิเตอร์อื่นส่งต่อให้ระบบ
+   ใช้ได้กับ ?p=home (ค่าเริ่มต้น) ?p=docs ?p=school ?p=reg ?p=status ?p=results ?p=judge ?p=jreg ?p=board และ ?p=admin (หลังบ้าน ไม่จำหน้าไว้ในเครื่อง) พารามิเตอร์อื่นส่งต่อให้ระบบ
    ถ้าเปลี่ยนลิงก์ระบบ ให้แก้บรรทัด var API ด้านล่างเพียงบรรทัดเดียว (ลิงก์ต้องลงท้ายด้วย /exec) · แบบเดียวกับหน้ารับสมัครนักเรียน p5.3 */
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbzlnnNhsDAlSEmLY8FufzjIBy4fV8qr83Jy9l8BdL8NUCfnwbcH5zC8HCSXdk9e3hJmCw/exec';
   var PHONE = '';
-  var PAGES = { home: 1, school: 1, reg: 1, status: 1, results: 1, judge: 1, jreg: 1, board: 1, admin: 1 };
+  var PAGES = { home: 1, docs: 1, school: 1, reg: 1, status: 1, results: 1, judge: 1, jreg: 1, board: 1, admin: 1 };
   var q = (location.search || '').replace(/^\?/, '');
   var here = location.href.split('#')[0].split('?')[0];
   var target = 'home', rest = [];
