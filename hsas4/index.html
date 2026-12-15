@@ -35,7 +35,7 @@ a{color:#0b7a33}
 <div class="box"><div class="card" id="ld"><div class="spin"></div><p id="msg">กำลังเปิดระบบ…</p><p class="sub" id="sub">ครั้งแรกอาจใช้เวลา 5–20 วินาที</p></div></div>
 <noscript><div class="box"><div class="card"><p>กรุณาเปิดการใช้งาน JavaScript ของเบราว์เซอร์</p></div></noscript>
 <script>
-/* หน้าทางเข้าระบบแข่งขัน Hari Sekolah Agama Swasta ครั้งที่ 4 (ef-entry 1.4 ต่อยอดจากหน้าทางเข้า oh2.76) — ดึงหน้าเว็บจากระบบ Google Apps Script มาแสดงเต็มหน้าจอ ไม่ใช้กรอบ iframe
+/* หน้าทางเข้าระบบแข่งขัน Hari Sekolah Agama Swasta ครั้งที่ 4 (ef-entry 1.5 ต่อยอดจากหน้าทางเข้า oh2.76) — ดึงหน้าเว็บจากระบบ Google Apps Script มาแสดงเต็มหน้าจอ ไม่ใช้กรอบ iframe
    oh2.76: จำหน้าล่าสุดไว้ในเครื่อง 15 นาที เปิดซ้ำขึ้นทันทีไม่ต้องรอเครือข่าย แล้วตรวจเวอร์ชันเบื้องหลัง ถ้าระบบมีรุ่นใหม่จะขึ้นแถบให้แตะโหลดใหม่
    จึงเปิดได้ในแอป Facebook / Messenger / LINE / Instagram บน iPhone และ Android และไม่ติดหน้า "ไม่สามารถเปิดไฟล์" ของบัญชี Google
    ใช้ได้กับ ?p=home (ค่าเริ่มต้น) ?p=docs ?p=school ?p=reg ?p=status ?p=results ?p=judge ?p=jreg ?p=board และ ?p=admin (หลังบ้าน ไม่จำหน้าไว้ในเครื่อง) พารามิเตอร์อื่นส่งต่อให้ระบบ
@@ -98,7 +98,11 @@ a{color:#0b7a33}
     var html = raw;
     html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + inj; }) : inj + html;
     window.__OH_API = API; window.__OH_LOADER = 1; window.__OH_MODE = mode; window.__OH_PUBLIC = here;
-    document.open(); document.write(html); document.close();
+    /* ef-entry 1.5: เก็บตัวอ้างอิงเอกสารไว้ก่อนเขียนทับ — ในเว็บวิวบางตัว (พบ 1 ครั้งบน iPhone ในแอป Facebook) ตัวแปร document หายหลังเขียนหน้าใหม่
+       ทำให้ document.close() ล้มและหน้าใหม่ค้างสถานะกำลังโหลด */
+    var doc = document;
+    doc.open(); doc.write(html);
+    try { doc.close(); } catch (eClose) {}
   }
   var url = API + '?p=shell&target=' + encodeURIComponent(target) + '&q=' + encodeURIComponent(rest.join('&'));
   /* เปิดซ้ำ: ใช้หน้าที่จำไว้ในเครื่อง (อายุไม่เกิน 15 นาที) ขึ้นทันที แล้วสคริปต์ที่ฝังไว้จะตรวจเวอร์ชันเบื้องหลังให้เอง */
