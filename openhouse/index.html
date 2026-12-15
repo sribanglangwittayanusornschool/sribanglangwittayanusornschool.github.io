@@ -89,7 +89,13 @@ a{color:#4a1f6e}
   /* เปิดซ้ำ: ใช้หน้าที่จำไว้ในเครื่อง (อายุไม่เกิน 15 นาที) ขึ้นทันที แล้วสคริปต์ที่ฝังไว้จะตรวจเวอร์ชันเบื้องหลังให้เอง */
   var CK = 'oh_shell_' + target, cached = null;
   if (!rest.length && target !== 'admin' && window.fetch) { try { cached = JSON.parse(localStorage.getItem(CK) || '0') || null; } catch (eC) { cached = null; } }
-  if (cached && cached.html && Date.now() - (cached.at || 0) < 900000) { show({ __api: 1, ok: true, value: { html: cached.html, version: cached.v || '' } }, 'cache'); return; }
+  if (cached && cached.html && Date.now() - (cached.at || 0) < 900000) {
+    /* ต้องรอเบราว์เซอร์อ่านหน้าทางเข้าจบก่อน ไม่เช่นนั้น document.open จะถูกเมินระหว่าง parsing ทำให้หน้าระบบถูกเขียนต่อท้ายหน้ารอแทนการแทนที่ */
+    var goCache = function () { setTimeout(function () { show({ __api: 1, ok: true, value: { html: cached.html, version: cached.v || '' } }, 'cache'); }, 0); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', goCache);
+    else goCache();
+    return;
+  }
   function jsonp() {
     say('กำลังเปิดระบบ (ช่องทางสำรอง)…', 'กรุณารอสักครู่');
     var cb = '__ohShell' + new Date().getTime();
