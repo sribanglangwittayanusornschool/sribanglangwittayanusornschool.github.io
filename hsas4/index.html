@@ -35,7 +35,7 @@ a{color:#0b7a33}
 <div class="box"><div class="card" id="ld"><div class="spin"></div><p id="msg">กำลังเปิดระบบ…</p><p class="sub" id="sub">ครั้งแรกอาจใช้เวลา 5–20 วินาที</p></div></div>
 <noscript><div class="box"><div class="card"><p>กรุณาเปิดการใช้งาน JavaScript ของเบราว์เซอร์</p></div></noscript>
 <script>
-/* หน้าทางเข้าระบบแข่งขัน Hari Sekolah Agama Swasta ครั้งที่ 4 (ef-entry 1.5 ต่อยอดจากหน้าทางเข้า oh2.76) — ดึงหน้าเว็บจากระบบ Google Apps Script มาแสดงเต็มหน้าจอ ไม่ใช้กรอบ iframe
+/* หน้าทางเข้าระบบแข่งขัน Hari Sekolah Agama Swasta ครั้งที่ 4 (ef-entry 1.6 ต่อยอดจากหน้าทางเข้า oh2.76) — ดึงหน้าเว็บจากระบบ Google Apps Script มาแสดงเต็มหน้าจอ ไม่ใช้กรอบ iframe
    oh2.76: จำหน้าล่าสุดไว้ในเครื่อง 15 นาที เปิดซ้ำขึ้นทันทีไม่ต้องรอเครือข่าย แล้วตรวจเวอร์ชันเบื้องหลัง ถ้าระบบมีรุ่นใหม่จะขึ้นแถบให้แตะโหลดใหม่
    จึงเปิดได้ในแอป Facebook / Messenger / LINE / Instagram บน iPhone และ Android และไม่ติดหน้า "ไม่สามารถเปิดไฟล์" ของบัญชี Google
    ใช้ได้กับ ?p=home (ค่าเริ่มต้น) ?p=docs ?p=school ?p=reg ?p=status ?p=results ?p=judge ?p=jreg ?p=board และ ?p=admin (หลังบ้าน ไม่จำหน้าไว้ในเครื่อง) พารามิเตอร์อื่นส่งต่อให้ระบบ
@@ -130,20 +130,23 @@ a{color:#0b7a33}
   var late = false, attempt = 0, lastHead = '';
   var ft = setTimeout(function () { late = true; fail('หมดเวลาเชื่อมต่อ (เกิน 60 วินาที)'); }, 60000);
   /* ครั้งแรกที่ระบบ Google ตื่น บางครั้งตอบกลับเป็นหน้าอื่นที่ไม่ใช่ข้อมูล — ลองซ้ำให้เองก่อน แล้วค่อยใช้ช่องทางสำรอง */
-  function viaFetch() {
-    attempt++;
-    fetch(url, { credentials: 'omit' }).then(function (r) { return r.text(); }).then(function (txt) {
+  function viaFetch(extra) {
+    if (!extra) attempt++;
+    fetch(url + (extra ? '&_h=1' : ''), { credentials: 'omit' }).then(function (r) { return r.text(); }).then(function (txt) {
       if (late || done) return;
       var res = null; try { res = JSON.parse(txt); } catch (e) {}
       if (!res || !res.__api) {
+        if (extra) return;
         lastHead = String(txt || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 60);
         if (attempt < 3) { say('กำลังเชื่อมต่อระบบอีกครั้ง (' + attempt + ')…', 'ระบบกำลังเริ่มทำงาน'); return setTimeout(viaFetch, 2000 * attempt); }
         return jsonp();
       }
-      clearTimeout(ft); show(res, 'cors');
-    }, function () { if (late || done) return; if (attempt < 2) return setTimeout(viaFetch, 1500); jsonp(); });
+      clearTimeout(ft); clearTimeout(hg); show(res, 'cors');
+    }, function () { if (late || done || extra) return; if (attempt < 2) return setTimeout(viaFetch, 1500); jsonp(); });
   }
   viaFetch();
+  /* ef-entry 1.6: พบบนโน้ตบุ๊กว่าคำขอแรกค้างเงียบจนหมดเวลา — ถ้ารอเกิน 10 วินาทีให้ส่งคำขอที่สองคู่ขนาน ใช้คำตอบแรกที่มาถึง */
+  var hg = setTimeout(function () { if (done || late) return; say('กำลังเชื่อมต่อระบบอีกครั้ง…', 'สัญญาณช้ากว่าปกติ กรุณารอสักครู่'); viaFetch(true); }, 10000);
 })();
 </script>
 </body>
