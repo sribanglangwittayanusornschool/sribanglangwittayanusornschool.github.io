@@ -9,6 +9,15 @@
 <meta property="og:title" content="สมัครแข่งขัน SBL Open House 2027 · โรงเรียนศรีบางลางวิทยานุสรณ์">
 <meta property="og:description" content="สมัครออนไลน์ ตรวจสถานะ และดูผลการแข่งขันจากมือถือได้ทุกเครื่อง รวมถึงกดจากในแอป Facebook และ LINE สมัครฟรี ปิดรับ 15 ธ.ค. 2569">
 <meta name="theme-color" content="#4a1f6e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SBL Open House">
+<meta name="application-name" content="SBL Open House">
 <style>
 html,body{margin:0;background:#f4eff9;color:#231a2e;font-family:"Prompt","IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
 .top{background:linear-gradient(135deg,#2f1147,#4a1f6e);color:#fff;padding:16px;border-bottom:3px solid #e0b83a}
@@ -22,9 +31,29 @@ p{margin:6px 0;line-height:1.6;font-size:15.5px;text-align:center}
 .btn{display:block;width:100%;box-sizing:border-box;margin-top:12px;padding:13px;border:0;border-radius:10px;background:#4a1f6e;color:#fff;font:inherit;font-size:16px;text-align:center;text-decoration:none;cursor:pointer}
 .btn.sec{background:#eee8f8;color:#2f1147}
 a{color:#4a1f6e}
+#sp{position:fixed;inset:0;z-index:99;background:#4a1f6e;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;text-align:center;padding:24px}
+#sp.on{display:flex}
+#sp .ic{width:112px;height:112px;border-radius:26px;background:#4a1f6e;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(15,5,25,.45)}
+#sp .nm{font-size:22px;font-weight:600;letter-spacing:.3px}
+#sp .sb{font-size:14px;opacity:.82;line-height:1.6}
+#sp .bar{width:132px;height:4px;border-radius:999px;background:rgba(224,184,58,.3);overflow:hidden;margin-top:6px}
+#sp .bar i{display:block;width:46%;height:100%;background:#e0b83a;border-radius:999px;animation:ld 1.1s ease-in-out infinite}
+@keyframes ld{0%{transform:translateX(-110%)}100%{transform:translateX(230%)}}
 </style>
 </head>
 <body>
+<div id="sp"><div class="ic"><svg viewBox="0 0 78 100" width="62" height="80" aria-hidden="true"><path d="M8 100 L8 40 A31 31 0 0 1 70 40 L70 100 L54 100 L54 40 A15 15 0 0 0 24 40 L24 100 Z" fill="#ffffff"></path><path d="M28 100 L28 46 A11 11 0 0 1 50 46 L50 100 Z" fill="#e0b83a"></path><circle cx="44" cy="70" r="3.4" fill="#2f1046"></circle></svg></div><div class="nm">SBL Open House 2027</div><div class="sb">ระบบแข่งขัน · โรงเรียนศรีบางลางวิทยานุสรณ์</div><div class="bar"><i></i></div></div>
+<script>
+(function () {
+  try {
+    var st = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    if (st) { var e = document.getElementById('sp'); if (e) e.className = 'on'; }
+  } catch (x) { }
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
+  }
+})();
+</script>
 <div class="top"><b>SBL Open House 2027 · สมัครแข่งขัน</b><small>โรงเรียนศรีบางลางวิทยานุสรณ์ · วันพุธที่ 6 มกราคม 2570</small></div>
 <div class="box"><div class="card" id="ld"><div class="spin"></div><p id="msg">กำลังเปิดระบบแข่งขัน…</p><p class="sub" id="sub">ครั้งแรกอาจใช้เวลา 5–20 วินาที</p></div></div>
 <noscript><div class="box"><div class="card"><p>กรุณาเปิดการใช้งาน JavaScript ของเบราว์เซอร์ หรือสอบถามโรงเรียน โทร 06 4493 2540</p></div></noscript>

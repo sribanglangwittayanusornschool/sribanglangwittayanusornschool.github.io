@@ -1,0 +1,25 @@
+{
+  "name": "SBL Open House 2027 · ระบบแข่งขัน",
+  "short_name": "SBL Open House",
+  "description": "ระบบรับสมัคร ตรวจสถานะ ผลการแข่งขัน และเอกสาร งานเปิดบ้านวิชาการ โรงเรียนศรีบางลางวิทยานุสรณ์",
+  "lang": "th",
+  "dir": "ltr",
+  "start_url": "./?p=reg",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#4a1f6e",
+  "theme_color": "#4a1f6e",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "สมัครแข่งขัน", "url": "./?p=reg" },
+    { "name": "ตรวจสถานะ", "url": "./?p=status" },
+    { "name": "ผลการแข่งขัน", "url": "./?p=results" },
+    { "name": "เอกสาร", "url": "./?p=docs" }
+  ]
+}
